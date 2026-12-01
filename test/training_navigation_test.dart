@@ -125,4 +125,66 @@ void main() {
       },
     );
   }
+
+  testWidgets('Una alerta sin lección abre el perfil y recarga sus datos', (
+    tester,
+  ) async {
+    var profileLoads = 0;
+    final notifications = NotificationService();
+    addTearDown(notifications.pendingLesson.dispose);
+    addTearDown(notifications.pendingAlertProfile.dispose);
+    final api = ApiClient(
+      baseUrl: 'http://localhost:3000',
+      client: MockClient((req) async {
+        final Object data = switch (req.url.path) {
+          '/mobile/auth/vincular' => {
+            'accessToken': 'test-token',
+            'usuario': {
+              'id': 'user-1',
+              'correoCorporativo': 'test@example.com',
+              'empresa': {'id': 1, 'nombre': 'Empresa prueba'},
+            },
+          },
+          '/mobile/perfil' => () {
+            profileLoads++;
+            return {
+              'nombre': 'Colaborador',
+              'scoreRiesgo': 38,
+              'puntosTotales': 40,
+              'rachaDiasSeguros': 2,
+            };
+          }(),
+          '/mobile/lecciones' => {
+            'asignadasPendientes': <Object>[],
+            'catalogoDisponible': <Object>[],
+            'completadas': <Object>[],
+          },
+          '/mobile/medallas' => {'puntosTotales': 40, 'medallas': <Object>[]},
+          '/mobile/ranking' => {'miPosicion': 0, 'ranking': <Object>[]},
+          _ => throw StateError('Unexpected ${req.url.path}'),
+        };
+        return http.Response(jsonEncode(data), 200);
+      }),
+    );
+    await tester.pumpWidget(
+      PhishWardenApp(apiClient: api, notifications: notifications),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('companyCode')), 'SALA2026');
+    await tester.enterText(
+      find.byKey(const Key('corporateEmail')),
+      'test@example.com',
+    );
+    await tapVisible(tester, find.byKey(const Key('linkButton')));
+    await tapVisible(tester, find.text('Capacitación'));
+    final beforeAlert = profileLoads;
+
+    notifications.pendingAlertProfile.value++;
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 0);
+    expect(profileLoads, greaterThan(beforeAlert));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

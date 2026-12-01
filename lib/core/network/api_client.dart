@@ -31,8 +31,29 @@ class ApiClient {
         _client.post(uri, headers: headers, body: jsonEncode(body)),
   );
 
-  Future<Map<String, dynamic>> get(String path, {String? bearerToken}) =>
-      _send(path, bearerToken, (uri, headers) => _client.get(uri, headers: headers));
+  Future<Map<String, dynamic>> get(String path, {String? bearerToken}) => _send(
+    path,
+    bearerToken,
+    (uri, headers) => _client.get(uri, headers: headers),
+  );
+
+  Future<Map<String, dynamic>> put(
+    String path,
+    Map<String, dynamic> body, {
+    String? bearerToken,
+  }) => _send(
+    path,
+    bearerToken,
+    (uri, headers) =>
+        _client.put(uri, headers: headers, body: jsonEncode(body)),
+  );
+
+  Future<Map<String, dynamic>> delete(String path, {String? bearerToken}) =>
+      _send(
+        path,
+        bearerToken,
+        (uri, headers) => _client.delete(uri, headers: headers),
+      );
 
   Future<Map<String, dynamic>> _send(
     String path,
