@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import '../../../core/navigation/main_bottom_nav.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/profile_repository.dart';
+import '../data/report_repository.dart';
 import 'profile_view_model.dart';
+import 'report_link_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -18,6 +20,8 @@ class ProfileScreen extends StatefulWidget {
     this.onRanking,
     this.onTrainingLesson,
     this.refresh,
+    this.reportRepository,
+    this.onReportCreated,
   });
   final ProfileRepository repository;
   final ValueListenable<ThemeMode> themeMode;
@@ -28,6 +32,8 @@ class ProfileScreen extends StatefulWidget {
   final VoidCallback? onRanking;
   final ValueChanged<int>? onTrainingLesson;
   final Listenable? refresh;
+  final ReportRepository? reportRepository;
+  final VoidCallback? onReportCreated;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -99,6 +105,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  void _openReport() {
+    final repository = widget.reportRepository;
+    if (repository == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReportLinkScreen(
+          repository: repository,
+          onReported: () {
+            if (widget.onReportCreated != null) {
+              widget.onReportCreated!();
+            } else {
+              _model.load();
+            }
+          },
         ),
       ),
     );
@@ -238,33 +263,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         },
                       ),
                       const SizedBox(height: 18),
-                      const _SectionTitle(
-                        title: 'Tus simulaciones',
-                        action: 'Ver historial',
+                      Text(
+                        'Reporta un enlace sospechoso',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
                       const SizedBox(height: 10),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _SimulationCount(
-                              value: profile.simulationsReceived,
-                              label: 'Recibidas',
+                      _ProfileCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.link_off_outlined,
+                                  color: _accent(context),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    '¿Te llegó un enlace extraño?',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                          Expanded(
-                            child: _SimulationCount(
-                              value: profile.simulationsWithInteraction,
-                              label: 'Con interacción',
+                            const SizedBox(height: 8),
+                            Text(
+                              'Envíalo sin abrirlo. Al confirmar el reporte, tu racha segura se actualizará.',
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                          ),
-                          Expanded(
-                            child: _SimulationCount(
-                              value: profile.simulationsWithoutInteraction,
-                              label: 'Sin interacción',
+                            const SizedBox(height: 14),
+                            FilledButton(
+                              onPressed: widget.reportRepository == null
+                                  ? null
+                                  : _openReport,
+                              child: const Text('Reportar enlace'),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 16),
                       Material(
@@ -376,12 +418,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                       const SizedBox(height: 10),
-                      if (profile.simulationsReceived == null)
-                        Text(
-                          'Etiqueta de riesgo y simulaciones aún no disponibles.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                          textAlign: TextAlign.center,
-                        ),
                     ],
                   ),
                 ),
@@ -726,27 +762,6 @@ class _SectionTitle extends StatelessWidget {
           onPressed: null,
           child: Text(action, style: const TextStyle(fontSize: 11)),
         ),
-      ),
-    ],
-  );
-}
-
-class _SimulationCount extends StatelessWidget {
-  const _SimulationCount({required this.value, required this.label});
-  final int? value;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        '${value ?? '—'}',
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 21),
-      ),
-      const SizedBox(height: 3),
-      Text(
-        label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 9),
       ),
     ],
   );

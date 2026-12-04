@@ -22,7 +22,11 @@ class AccessScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const Icon(Icons.verified_user_outlined, size: 64),
+        Image.asset(
+          'assets/branding/phishwarden_mark.png',
+          height: 96,
+          semanticLabel: 'Logo de PhishWarden',
+        ),
         const SizedBox(height: 24),
         Text(
           'Acceso validado',

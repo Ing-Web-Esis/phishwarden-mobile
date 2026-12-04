@@ -147,7 +147,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ],
                       ),
                       const SizedBox(height: 26),
-                      const _ShieldIllustration(),
+                      const _BrandMark(),
                       const SizedBox(height: 24),
                       Text(
                         'Más confianza.\nMenos engaños.',
@@ -310,79 +310,23 @@ class _FieldLabel extends StatelessWidget {
   );
 }
 
-class _ShieldIllustration extends StatelessWidget {
-  const _ShieldIllustration();
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: Center(
-        child: SizedBox(
-          width: 208,
-          height: 144,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 144,
-                height: 144,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surfaceContainerHighest,
-                ),
-              ),
-              Container(
-                width: 88,
-                height: 104,
-                decoration: BoxDecoration(
-                  color: AppTheme.gold,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Icon(
-                  Icons.verified_user_outlined,
-                  size: 53,
-                  color: AppTheme.ink,
-                ),
-              ),
-              Positioned(
-                right: 4,
-                top: 10,
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    size: 19,
-                    color: AppTheme.ink,
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 4,
-                bottom: 12,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: colors.outline),
-                  ),
-                  child: Icon(
-                    Icons.mail_outline_rounded,
-                    size: 21,
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppTheme.gold
-                        : AppTheme.ink,
-                  ),
-                ),
-              ),
-            ],
-          ),
+    return Center(
+      child: Container(
+        width: 164,
+        height: 164,
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          color: AppTheme.lightBackground,
+          shape: BoxShape.circle,
+        ),
+        child: Image.asset(
+          'assets/branding/phishwarden_mark.png',
+          fit: BoxFit.contain,
+          semanticLabel: 'Logo de PhishWarden',
         ),
       ),
     );

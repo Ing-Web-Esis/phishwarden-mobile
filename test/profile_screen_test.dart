@@ -132,6 +132,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Mi perfil'), findsOneWidget);
+      expect(find.text('Reporta un enlace sospechoso'), findsOneWidget);
+      expect(find.text('Tus simulaciones'), findsNothing);
       expect(find.text(access.email), findsOneWidget);
       expect(find.text('Sin datos'), findsNWidgets(2));
       expect(find.text('42'), findsNothing);

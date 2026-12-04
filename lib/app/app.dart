@@ -10,6 +10,7 @@ import '../features/auth/data/api_auth_repository.dart';
 import '../features/auth/data/models/link_models.dart';
 import '../features/auth/data/session_store.dart';
 import '../features/profile/data/profile_repository.dart';
+import '../features/profile/data/report_repository.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/ranking/data/ranking_repository.dart';
 import '../features/ranking/presentation/ranking_screen.dart';
@@ -215,6 +216,10 @@ class _PhishWardenAppState extends State<PhishWardenApp>
           profileRequest: _profileRequest,
           profile: ProfileScreen(
             repository: HttpProfileRepository(_api, result),
+            reportRepository: result.accessToken == null
+                ? null
+                : HttpReportRepository(_api, result.accessToken!),
+            onReportCreated: () => _trainingRefresh.value++,
             themeMode: _themeMode,
             onThemeChanged: (value) => _themeMode.value = value,
             onLesson: () => _openLesson(LocalLessonRepository.practiceLessonId),
